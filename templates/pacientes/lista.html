@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block titulo %}Pacientes · Bem Viver: Instituto de Terapias{% endblock %}
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <div><h1>Pacientes</h1><p>Cadastros e históricos de acompanhamento.</p></div>
+    <a class="botao" href="{% url 'pacientes:novo' %}">Novo paciente</a>
+  </div>
+  <form class="busca" method="get">
+    <label for="busca">Buscar por nome, e-mail ou telefone</label>
+    <div class="linha-formulario">
+      <input id="busca" name="busca" type="search" value="{{ request.GET.busca }}">
+      <button class="botao secundario" type="submit">Buscar</button>
+    </div>
+  </form>
+  {% if pacientes %}
+    <div class="tabela-responsiva">
+      <table>
+        <thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Situação</th></tr></thead>
+        <tbody>
+          {% for paciente in pacientes %}
+            <tr>
+              <td><a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a></td>
+              <td>{{ paciente.telefone|default:"—" }}</td>
+              <td>{{ paciente.email|default:"—" }}</td>
+              <td>{% if paciente.ativo %}Ativo{% else %}Inativo{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/paginacao.html" %}
+  {% else %}
+    <p class="vazio">Nenhum paciente encontrado.</p>
+  {% endif %}
+{% endblock %}

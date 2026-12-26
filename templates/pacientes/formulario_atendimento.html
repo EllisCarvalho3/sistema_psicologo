@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulo %}Atendimento · {{ paciente.nome }}{% endblock %}
+{% block conteudo %}
+  <section class="cartao formulario">
+    <h1>{% if object %}Editar atendimento{% else %}Registrar atendimento{% endif %}</h1>
+    <p>Paciente: <a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a></p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="campo">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <div class="acoes">
+        <button class="botao" type="submit">Salvar atendimento</button>
+        <a class="botao secundario" href="{% url 'pacientes:detalhe' paciente.pk %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block titulo %}Painel · Bem Viver: Instituto de Terapias{% endblock %}
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Painel</h1>
+      <p>Resumo da sua atividade profissional.</p>
+    </div>
+    <a class="botao" href="{% url 'pacientes:novo' %}">Cadastrar paciente</a>
+  </div>
+  <section class="indicadores" aria-label="Resumo">
+    <article class="cartao"><span>Pacientes ativos</span><strong>{{ total_pacientes }}</strong></article>
+    <article class="cartao"><span>Atendimentos hoje</span><strong>{{ atendimentos_hoje }}</strong></article>
+    <article class="cartao"><span>Valores recebidos</span><strong>R$ {{ resumo.recebido|floatformat:2 }}</strong></article>
+    <article class="cartao"><span>Valores pendentes</span><strong>R$ {{ resumo.pendente|floatformat:2 }}</strong></article>
+  </section>
+  <section class="secao">
+    <div class="cabecalho-pagina">
+      <h2>Atendimentos recentes</h2>
+      <a href="{% url 'financeiro:lancamentos' %}">Ver financeiro</a>
+    </div>
+    {% if atendimentos_recentes %}
+      <div class="tabela-responsiva">
+        <table>
+          <thead><tr><th>Paciente</th><th>Data</th><th>Valor líquido</th><th>Situação</th></tr></thead>
+          <tbody>
+            {% for atendimento in atendimentos_recentes %}
+              <tr>
+                <td><a href="{% url 'pacientes:detalhe' atendimento.paciente.pk %}">{{ atendimento.paciente.nome }}</a></td>
+                <td>{{ atendimento.data_hora|date:"d/m/Y H:i" }}</td>
+                <td>R$ {{ atendimento.valor_liquido|floatformat:2 }}</td>
+                <td>{% if atendimento.pago %}Pago{% else %}Pendente{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="vazio">Os atendimentos registrados aparecerão aqui.</p>
+    {% endif %}
+  </section>
+{% endblock %}

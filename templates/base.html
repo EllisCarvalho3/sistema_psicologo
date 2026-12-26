@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Bem Viver: Instituto de Terapias{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  {% if user.is_authenticated %}
+    <header class="topo">
+      <a class="marca" href="{% url 'painel:inicio' %}">Bem Viver: Instituto de Terapias</a>
+      <nav aria-label="Navegação principal">
+        <a href="{% url 'painel:inicio' %}">Painel</a>
+        <a href="{% url 'pacientes:lista' %}">Pacientes</a>
+        <a href="{% url 'financeiro:lancamentos' %}">Financeiro</a>
+      </nav>
+      <form method="post" action="{% url 'sair' %}">
+        {% csrf_token %}
+        <button class="botao-link" type="submit">Sair</button>
+      </form>
+    </header>
+  {% endif %}
+  <main class="conteudo">
+    {% include "partials/alertas.html" %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

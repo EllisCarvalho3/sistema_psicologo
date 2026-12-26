@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ paciente.nome }} · Bem Viver: Instituto de Terapias{% endblock %}
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <div><h1>{{ paciente.nome }}</h1><p>{% if paciente.ativo %}Paciente ativo{% else %}Paciente inativo{% endif %}</p></div>
+    <div class="acoes">
+      <a class="botao secundario" href="{% url 'pacientes:editar' paciente.pk %}">Editar cadastro</a>
+      <a class="botao" href="{% url 'pacientes:atendimento_novo' paciente.pk %}">Registrar atendimento</a>
+    </div>
+  </div>
+  <section class="cartao dados">
+    <h2>Dados cadastrais</h2>
+    <p><strong>Telefone:</strong> {{ paciente.telefone|default:"—" }}</p>
+    <p><strong>E-mail:</strong> {{ paciente.email|default:"—" }}</p>
+    <p><strong>Data de nascimento:</strong> {{ paciente.data_nascimento|date:"d/m/Y"|default:"—" }}</p>
+  </section>
+  <section class="secao">
+    <h2>Histórico de atendimentos</h2>
+    {% if paciente.atendimentos.all %}
+      {% for atendimento in paciente.atendimentos.all %}
+        <article class="cartao atendimento">
+          <div class="cabecalho-pagina">
+            <h3>{{ atendimento.data_hora|date:"d/m/Y H:i" }}</h3>
+            <div class="acoes">
+              <span>{% if atendimento.pago %}Pago{% else %}Pagamento pendente{% endif %}</span>
+              <a href="{% url 'pacientes:atendimento_editar' atendimento.pk %}">Editar atendimento</a>
+            </div>
+          </div>
+          {% if atendimento.anotacoes %}<p class="anotacoes">{{ atendimento.anotacoes|linebreaksbr }}</p>{% endif %}
+          <p>Valor: R$ {{ atendimento.valor_liquido|floatformat:2 }}{% if atendimento.desconto %} (desconto de R$ {{ atendimento.desconto|floatformat:2 }}){% endif %}</p>
+        </article>
+      {% endfor %}
+    {% else %}
+      <p class="vazio">Nenhum atendimento registrado.</p>
+    {% endif %}
+  </section>
+{% endblock %}

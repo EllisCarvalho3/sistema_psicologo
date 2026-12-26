@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block titulo %}Financeiro · Bem Viver: Instituto de Terapias{% endblock %}
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <div><h1>Financeiro</h1><p>Valores dos atendimentos registrados.</p></div>
+  </div>
+  <section class="indicadores">
+    <article class="cartao"><span>Faturado</span><strong>R$ {{ resumo.faturado|floatformat:2 }}</strong></article>
+    <article class="cartao"><span>Recebido</span><strong>R$ {{ resumo.recebido|floatformat:2 }}</strong></article>
+    <article class="cartao"><span>Pendente</span><strong>R$ {{ resumo.pendente|floatformat:2 }}</strong></article>
+  </section>
+  <form class="filtro" method="get">
+    <label for="situacao">Situação do pagamento</label>
+    <select id="situacao" name="situacao">
+      <option value="" {% if not situacao_atual %}selected{% endif %}>Todos</option>
+      <option value="pendente" {% if situacao_atual == "pendente" %}selected{% endif %}>Pendentes</option>
+      <option value="pago" {% if situacao_atual == "pago" %}selected{% endif %}>Pagos</option>
+    </select>
+    <button class="botao secundario" type="submit">Filtrar</button>
+  </form>
+  {% if atendimentos %}
+    <div class="tabela-responsiva">
+      <table>
+        <thead><tr><th>Paciente</th><th>Data</th><th>Valor</th><th>Desconto</th><th>Líquido</th><th>Pagamento</th></tr></thead>
+        <tbody>
+          {% for atendimento in atendimentos %}
+            <tr>
+              <td><a href="{% url 'pacientes:detalhe' atendimento.paciente.pk %}">{{ atendimento.paciente.nome }}</a></td>
+              <td>{{ atendimento.data_hora|date:"d/m/Y H:i" }}</td>
+              <td>R$ {{ atendimento.valor|floatformat:2 }}</td>
+              <td>R$ {{ atendimento.desconto|floatformat:2 }}</td>
+              <td>R$ {{ atendimento.valor_liquido|floatformat:2 }}</td>
+              <td>{% if atendimento.pago %}Pago{% else %}Pendente{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/paginacao.html" %}
+  {% else %}
+    <p class="vazio">Nenhum atendimento para exibir.</p>
+  {% endif %}
+{% endblock %}
